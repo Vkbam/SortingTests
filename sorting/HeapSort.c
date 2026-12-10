@@ -48,18 +48,6 @@ int heapsort(int* arr, int n, int c){
 		// iterate over n/2-1 because we have n/2-1 roots with children
 		c = heapify(arr, n, i, c);
 	}
-
-	for (int i = 0; i < n; i++)
-	{	// now heapify entire heap
-	for (int i = n / 2 - 1; i >= 0; i--)
-	{
-		// iterate over n/2-1 because we have n/2-1 roots with children
-		c = heapify(arr, n, i, c);
-	}
-
-
-		//printf("%d, ", arr[i]);
-	}
 	//printf("\n");
 
 	// get element from last heap index, then move upward
