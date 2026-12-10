@@ -1,29 +1,52 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <string.h> // strcmp / strcasecmp
 
-#include sorting/CountingSort.h
-#include sorting/HeapSort.h
-#include sorting/InsertionSort.h
-#include sorting/MergeSort.h
-#include sorting/SelectionSort.h
+#include "sorting/CountingSort.h"
+#include "sorting/HeapSort.h"
+#include "sorting/InsertionSort.h"
+#include "sorting/MergeSort.h"
+#include "sorting/SelectionSort.h"
+
+
+
+int minE(int arr[], int n){
+	int m = arr[0];
+	for(int i = 1; i < n; i++){
+		if (arr[i] < m){ m = arr[i];}
+	}
+	return m;
+}
+
+int maxE(int arr[], int n){
+	int m = arr[0];
+	for(int i = 1; i < n; i++){
+		if (arr[i] > m){ m = arr[i];}
+	}
+	return m;
+}
+
+
 
 int main(int argc, char* argv[])
 {
-  char* filename = argv[3]; // Actual file with unsorted array
-  char* sortname = argv[4]; // Creates a file with the sorted array in it
-  
   if (argc != 4){
     printf("Usage: %s -<SortingMethod> <inputfile> <outputfile>\n", argv[0]);
     return -1;
   }
+
+  char* method = argv[1];
+  char* filename = argv[2]; // Actual file with unsorted array
+  char* sortname = argv[3]; // Creates a file with the sorted array in it
+  
 
   // Read array from a text file we generated with python, to simulate a big array
 
   FILE* arrfile;
 
   arrfile = fopen(filename, "r");
-  if (arrfile == NULL) { perror("File could not be opened"); return -1; }
+  if (arrfile == NULL) { printf("File could not be opened"); return -1; }
 
   // Parse file with fscanf
   // allocate memory for int array, but with a dynammic approach:
@@ -34,15 +57,30 @@ int main(int argc, char* argv[])
   int* sortedarr = malloc(cap * sizeof(int));
   if (sortedarr == NULL){ printf("Memory allocation failed!"); return -1; }
 
-  while(fscanf(arrfile, "%d,", &sortedarr[cnt]) == 1){
+  while (1){
     // dynamically manage memory for efficiency
-    if (cnt >= cap){ // THIS IS POTENTIALLY MEMORY UNSAFE!!!
-      int* tempSortedarr = realloc(sortedarr, (cap *= 2) * sizeof(int));
-      if (tempSortedarr == NULL) { printf("Memory reallocation failed!"); return -1; }
-      sortedarr = tempSortedarr;
-    }
-    cnt++;
+    // fixed potential memory overflow by first checking, then assigning
+    if (cnt >= cap){
+      int newCap = cap * 2;
 
+      int* tempSortedarr = realloc(sortedarr, newCap * sizeof(int));
+
+      if (tempSortedarr == NULL){
+        printf("Memory reallocation failed!\n");
+        free(sortedarr);
+        fclose(arrfile);
+        return -1;
+      }
+
+      sortedarr = tempSortedarr;
+      cap = newCap;
+    }
+
+    if (fscanf(arrfile, "%d,", &sortedarr[cnt]) != 1){
+      break;
+    }
+
+    cnt++;
   }
 
   fclose(arrfile);
@@ -59,12 +97,32 @@ int main(int argc, char* argv[])
   // Run the entire program
 
 	size_t n = cnt;
-	mergeSort(sortedarr, 0, n - 1);
-	/* for (int i = 0; i < n; i++)
-	{
-		printf("%d ", arr[i]);
-	}
-	printf("\n"); */
+  int min = minE(sortedarr, n);
+  int max = maxE(sortedarr, n);
+  
+  if (strcasecmp(method, "-countingsort") == 0){
+    counting(sortedarr, n, max);
+  }
+  else {
+    if (strcasecmp(method, "-heapsort") == 0){
+      heapinit(sortedarr, n);
+    }
+    else {
+      if(strcasecmp(method, "-insertionsort") == 0){
+        insertionSort(sortedarr, n);
+      }
+      else{
+        if(strcasecmp(method, "-mergesort") == 0){
+          mergeSort(sortedarr, 0, n - 1);
+        }
+        else{
+          if(strcasecmp(method, "-selectionsort") == 0){
+            selectionSort(sortedarr, n);
+          }
+        }
+      }
+    }
+  }
 
   //Capture endtime
   clock_gettime(CLOCK_MONOTONIC, &end);

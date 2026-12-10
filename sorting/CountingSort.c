@@ -2,30 +2,14 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
-
-int minE(int arr[], int n){
-	int m = arr[0];
-	for(int i = 1; i < n; i++){
-		if (arr[i] < m){ m = arr[i];}
-	}
-	return m;
-}
+#include <stdlib.h>
 
 
-
-int maxE(int arr[], int n){
-	int m = arr[0];
-	for(int i = 1; i < n; i++){
-		if (arr[i] > m){ m = arr[i];}
-	}
-	return m;
-}
-
-int counting(int arr[], int n, int max)
+int counting(int* arr, int n, int max)
 {
 	// declare counting array of size max(arr[]) + 1
-	
-	int carr[max + 1];
+
+  int* carr = malloc((max + 1) * sizeof(int));
 	for (int i = 0; i <= max; i++){
 		carr[i] = 0;
 	}
@@ -41,15 +25,17 @@ int counting(int arr[], int n, int max)
 	}
 
 	// Now, cumulatively compute the sum of every previous element inside carr:
-	// For example: {0,1,2,0,1} becomes {0,1,3,3,4} (Like a PDF function)
+	// For example: {0,1,2,0,1} becomes {0,1,3,3,4} (Like a CDF function)
 	
 	for (int i = 1; i <= max; i++){
 		carr[i] += carr[i - 1];
 	}
 
 	// Now, create another array res[] of size n
+  // Normal int res[n] does not work because stack is only 8 MB big, fails for large n
+  // Therefore, manage this with heap:
 	
-	int res[n];
+	int* res = malloc(n * sizeof(int));
 
 	// Traverse arr from right to left, inserting the elements into indices given by carr:
 	
@@ -64,15 +50,16 @@ int counting(int arr[], int n, int max)
 		arr[i] = res[i];
 	}
 
+  free(carr);
+  free(res);
+  carr = NULL;
+  res = NULL;
+
 	return 1;
 
 }
 
-int main(int argc, char *argv[]){
-
-	// We assume that the first passed argument is an integer array
-	int arr[] = {1,2,6,5,4,6,6,6,3,6,7};
-	int n = sizeof(arr)/sizeof(arr[0]); //length of the array
+/* int init(int* arr, int n){
 	// We define second and third argument as the min and max element of the array
 	int min = minE(arr, n);
 	int max = maxE(arr, n);
@@ -83,14 +70,8 @@ int main(int argc, char *argv[]){
 
 	counting(arr, n, max);
 
-	// print new array
-	printf("New array:\n");
-	for (int i = 0; i < n; i++){
-		printf("%d, ", arr[i]);
-	}
-	printf("\n");
 	return 1;
 
 }
-
+*/
 
