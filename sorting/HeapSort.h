@@ -1,0 +1,8 @@
+#ifndef HEAPSORT_H
+#define HEAPSORT_H
+
+int heapify(int arr[], int n, int i, int c);
+
+int heapsort(int arr[], int n, int c);
+
+#endif
