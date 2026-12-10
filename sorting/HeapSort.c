@@ -82,17 +82,6 @@ int heapinit(int* arr, int n) {
 	//print heapified list
 	//printf("------Heapified List------\n");
 	
-	
-		// now heapify entire heap
-	for (int i = n / 2 - 1; i >= 0; i--)
-	{
-		// iterate over n/2-1 because we have n/2-1 roots with children
-		 heapify(arr, n, i, 0);
-	}
-
-
-	
-	
 	/* for (int i = 0; i < n; i++){
 		printf("%d, ", arr[i]);
 	}
